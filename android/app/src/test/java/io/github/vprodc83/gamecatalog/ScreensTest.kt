@@ -15,6 +15,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.LayoutDirection
@@ -133,6 +136,18 @@ class ScreensTest {
         val filtrado = io.github.vprodc83.gamecatalog.ui.textoParaCopiar(m, Lista.COLECAO, snes, "", "SNES", "az")
         println(filtrado)
         assertTrue(filtrado, filtrado.contains("_" + io.github.vprodc83.gamecatalog.ui.tr("Console: {0}", "").trim()) && !filtrado.contains("Sonic") && filtrado.lines().last().startsWith("• Super Mario World ("))
+    }
+
+    /** Excluir em qualquer lista: botão vermelho na ficha e aviso antes de apagar. */
+    @Test fun excluirEmTodasAsListas() {
+        val m = seed()
+        val alvo = m.repo.state.value.of(Lista.COMPRADO).first()
+        rule.setContent { io.github.vprodc83.gamecatalog.ui.TemaDoApp(false) { DetailScreen(m, alvo) {} } }
+        val excluir = io.github.vprodc83.gamecatalog.ui.tr("Excluir")
+        rule.onNode(androidx.compose.ui.test.hasText(excluir) and androidx.compose.ui.test.hasClickAction()).performScrollTo().performClick()
+        rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Excluir {0}?", alvo.nome)).assertExists()
+        rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Sim, excluir da planilha")).assertExists()
+        rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Atenção: a linha {0} da aba {1} será apagada da planilha, para todas as pessoas que usam ela. Isso não pode ser desfeito pelo app.", alvo.linha, io.github.vprodc83.gamecatalog.ui.cn(alvo.aba))).assertExists()
     }
 
     @Test fun ficha() { val m = seed(); shot("2-ficha") { DetailScreen(m, m.repo.state.value.of(Lista.COLECAO)[1]) {} } }

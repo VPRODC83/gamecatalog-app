@@ -144,6 +144,8 @@ class CoreTest {
             for ((tn, t) in textos) for ((fn, f) in fundos) { val r = cr(t, f); if (r < 4.5) falhas.add("${v.chave}${if (escuro) "/escuro" else ""}: $tn sobre $fn = ${"%.2f".format(r)}") }
             // botão cheio: texto sobre a cor principal
             cr(c.onPrimary, c.primary).let { if (it < 4.5) falhas.add("${v.chave}: onPrimary sobre primary = ${"%.2f".format(it)}") }
+            // botão vermelho de excluir
+            cr(c.onError, c.error).let { if (it < 4.5) falhas.add("${v.chave}${if (escuro) "/escuro" else ""}: onError sobre error = ${"%.2f".format(it)}") }
         }
         assertTrue(falhas.joinToString("\n"), falhas.isEmpty())
     }

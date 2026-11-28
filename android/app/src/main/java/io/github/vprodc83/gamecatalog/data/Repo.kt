@@ -204,8 +204,8 @@ class Repo(private val dir: File, val sheets: Sheets) {
 
     sealed class DeleteResult { object Ok : DeleteResult(); object Moved : DeleteResult() }
 
-    /** Exclui um jogo da coleção: só apaga se a linha da planilha ainda for exatamente a que você viu. */
-    suspend fun deleteFromCollection(item: Item): DeleteResult {
+    /** Exclui a linha do jogo (coleção, procurados ou compras): só apaga se a linha da planilha ainda for exatamente a que você viu. */
+    suspend fun deleteRow(item: Item): DeleteResult {
         val n = item.raw.size; val rng = "${q(item.aba)}!A${item.linha}:${col(n - 1)}${item.linha}"
         val cur = pad(sheets.get(sheetId, rng).firstOrNull(), n)
         if (cur != item.raw) return DeleteResult.Moved

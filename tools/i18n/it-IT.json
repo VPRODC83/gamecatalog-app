@@ -437,5 +437,7 @@
 "Elenco copiato. Basta incollarlo su WhatsApp.",
 "acquistato il {0}",
 "Console: {0}",
-"Ricerca: \"{0}\""
+"Ricerca: \"{0}\"",
+"{0} è stato eliminato da {1}.",
+"Il gioco resta segnato come COMPRADO nella scheda {0} (riga {1}); quella riga non viene modificata."
 ]

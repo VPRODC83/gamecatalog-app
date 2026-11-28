@@ -437,3 +437,5 @@ Lista copiada. É só colar no WhatsApp.
 comprado em {0}
 Console: {0}
 Busca: "{0}"
+{0} foi excluído de {1}.
+O jogo continua marcado como COMPRADO na aba {0} (linha {1}); essa linha não é alterada.

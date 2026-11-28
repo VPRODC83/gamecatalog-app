@@ -437,5 +437,7 @@
 "List copied. Just paste it into WhatsApp.",
 "bought on {0}",
 "Console: {0}",
-"Search: \"{0}\""
+"Search: \"{0}\"",
+"{0} was deleted from {1}.",
+"The game is still marked as COMPRADO in tab {0} (row {1}); that row is not changed."
 ]

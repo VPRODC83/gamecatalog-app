@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.HorizontalDivider
@@ -233,10 +234,13 @@ fun DetailScreen(m: AppModel, item0: Item, onBack: () -> Unit) {
                     Lista.COLECAO -> {
                         Button(onClick = { dialog = "editar" }) { Text(tr("Editar dados")) }
                         OutlinedButton(onClick = { dialog = "comprei" }) { Text(tr("Comprei outra cópia")) }
-                        OutlinedButton(onClick = { dialog = "excluir" }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(tr("Excluir")) }
                     }
                     Lista.PROCURADO -> Button(onClick = { dialog = "comprei" }) { Text(tr("Comprei")) }
                     Lista.COMPRADO -> Button(onClick = { dialog = "recebi" }) { Text(tr("Recebi")) }
+                }
+                // excluir o jogo da lista: botão vermelho, sempre com aviso antes de apagar
+                Button(onClick = { dialog = "excluir" }, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
+                    Icon(Icons.Default.Delete, null, Modifier.padding(end = 6.dp)); Text(tr("Excluir"))
                 }
             }
         }

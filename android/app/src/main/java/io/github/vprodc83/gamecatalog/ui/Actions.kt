@@ -134,10 +134,12 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit) =
 
 /** Diálogo padrão: o botão de confirmar só grava depois que você conferiu o que vai mudar. */
 @Composable
-fun ConfirmDialog(title: String, confirm: String, onClose: () -> Unit, enabled: Boolean = true, onConfirm: () -> Unit, content: @Composable () -> Unit) {
+fun ConfirmDialog(title: String, confirm: String, onClose: () -> Unit, enabled: Boolean = true, perigo: Boolean = false, onConfirm: () -> Unit, content: @Composable () -> Unit) {
     AlertDialog(onDismissRequest = onClose, title = { Text(title) },
         text = { Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() } },
-        confirmButton = { TextButton(onClick = onConfirm, enabled = enabled) { Text(confirm) } },
+        // ação que apaga: botão vermelho
+        confirmButton = { if (perigo) Button(onClick = onConfirm, enabled = enabled, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) { Text(confirm) }
+            else TextButton(onClick = onConfirm, enabled = enabled) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onClose) { Text(tr("Cancelar")) } })
 }
 
@@ -266,21 +268,29 @@ fun EditDialog(m: AppModel, item: Item, onClose: () -> Unit) {
 /** Excluir: aviso claro, mostra a linha inteira e só apaga se ela continuar igual na planilha. */
 @Composable
 fun DeleteDialog(m: AppModel, item: Item, onClose: () -> Unit, onDeleted: () -> Unit) {
-    ConfirmDialog(tr("Excluir {0}?", item.nome), tr("Sim, excluir da planilha"), onClose, onConfirm = {
+    ConfirmDialog(tr("Excluir {0}?", item.nome), tr("Sim, excluir da planilha"), onClose, perigo = true, onConfirm = {
         onClose()
         m.run {
-            when (m.repo.deleteFromCollection(item)) {
+            when (m.repo.deleteRow(item)) {
                 Repo.DeleteResult.Ok -> {
                     m.repo.refresh()
                     if (m.repo.state.value.items.none { it.chave == item.chave }) { for (t in listOf("capa", "midia")) { m.photo(item.chave, t)?.delete(); m.setPhoto(item.chave, t, null) } }
-                    m.message = tr("{0} foi excluído da coleção.", item.nome); onDeleted()
+                    m.message = if (item.lista == Lista.COLECAO) tr("{0} foi excluído da coleção.", item.nome) else tr("{0} foi excluído de {1}.", item.nome, tr(item.lista.titulo)); onDeleted()
                 }
                 Repo.DeleteResult.Moved -> { m.message = tr("A linha {0} mudou na planilha desde a leitura. Nada foi excluído; atualize e confira.", item.linha); m.repo.refresh() }
             }
         }
     }) {
         Text(tr("Atenção: a linha {0} da aba {1} será apagada da planilha, para todas as pessoas que usam ela. Isso não pode ser desfeito pelo app.", item.linha, cn(item.aba)), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
-        item.raw.forEachIndexed { k, v -> if (v.isNotBlank()) Text("${m.colName(k)}: $v") }
+        if (item.lista == Lista.COLECAO) item.raw.forEachIndexed { k, v -> if (v.isNotBlank()) Text("${m.colName(k)}: $v") }
+        else {
+            val head = if (item.lista == Lista.COMPRADO) m.repo.state.value.buyHead else emptyList()
+            item.raw.forEachIndexed { k, v -> if (v.isNotBlank()) Text("${head.getOrNull(k)?.ifBlank { null } ?: tr("Coluna {0}", k + 1)}: $v") }
+        }
+        // a compra que veio de um procurado: a marcação COMPRADO na aba de procurados fica como está
+        if (item.lista == Lista.COMPRADO) m.repo.state.value.wantedBought.firstOrNull { it.chave == item.chave }?.let { w ->
+            Hint(tr("O jogo continua marcado como COMPRADO na aba {0} (linha {1}); essa linha não é alterada.", cn(w.aba), w.linha))
+        }
         Hint(tr("Se precisar recuperar, use o histórico de versões do Google Sheets (Arquivo → Histórico de versões)."))
     }
 }
