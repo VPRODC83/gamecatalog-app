@@ -439,5 +439,14 @@
 "Console: {0}",
 "Search: \"{0}\"",
 "{0} was deleted from {1}.",
-"The game is still marked as COMPRADO in tab {0} (row {1}); that row is not changed."
+"The game is still marked as COMPRADO in tab {0} (row {1}); that row is not changed.",
+"All received ({0})",
+"Select",
+"Tap the games that arrived to mark them.",
+"Only selected received ({0})",
+"Mark {0} game(s) as received?",
+"{0} game(s) added to the collection.",
+"{0} were already marked as received.",
+"{0} were not saved because the purchase list changed since it was read; refresh and try again: {1}.",
+"Each game goes into a new row at the end of the {0} tab, with console, name, region, condition and today's date. In purchases it becomes RECEBIDO. To fill in other fields, use Received on each game."
 ]

@@ -439,5 +439,14 @@
 "Konsole: {0}",
 "Suche: „{0}“",
 "{0} wurde aus {1} gelöscht.",
-"Das Spiel bleibt im Tab {0} (Zeile {1}) als COMPRADO markiert; diese Zeile wird nicht geändert."
+"Das Spiel bleibt im Tab {0} (Zeile {1}) als COMPRADO markiert; diese Zeile wird nicht geändert.",
+"Alle erhalten ({0})",
+"Auswählen",
+"Tippe auf die angekommenen Spiele, um sie zu markieren.",
+"Nur ausgewählte erhalten ({0})",
+"{0} Spiel(e) als erhalten markieren?",
+"{0} Spiel(e) zur Sammlung hinzugefügt.",
+"{0} waren bereits als erhalten markiert.",
+"{0} wurden nicht gespeichert, weil sich die Einkaufsliste seit dem Lesen geändert hat; aktualisiere und versuche es erneut: {1}.",
+"Jedes Spiel kommt in eine neue Zeile am Ende des Tabs {0}, mit Konsole, Name, Region, Zustand und heutigem Datum. Bei den Käufen wird es RECEBIDO. Für weitere Felder nutze Erhalten bei jedem Spiel."
 ]

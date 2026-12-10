@@ -439,5 +439,14 @@
 "Console: {0}",
 "Ricerca: \"{0}\"",
 "{0} è stato eliminato da {1}.",
-"Il gioco resta segnato come COMPRADO nella scheda {0} (riga {1}); quella riga non viene modificata."
+"Il gioco resta segnato come COMPRADO nella scheda {0} (riga {1}); quella riga non viene modificata.",
+"Tutti ricevuti ({0})",
+"Seleziona",
+"Tocca i giochi arrivati per segnarli.",
+"Solo i selezionati ricevuti ({0})",
+"Segnare {0} gioco/i come ricevuti?",
+"{0} gioco/i aggiunti alla collezione.",
+"{0} erano già segnati come ricevuti.",
+"{0} non sono stati salvati perché l'elenco acquisti è cambiato dalla lettura; aggiorna e riprova: {1}.",
+"Ogni gioco va in una nuova riga in fondo alla scheda {0}, con console, nome, regione, condizione e la data di oggi. Negli acquisti diventa RECEBIDO. Per compilare altri campi, usa Ricevuto su ogni gioco."
 ]

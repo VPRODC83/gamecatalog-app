@@ -439,5 +439,14 @@
 "Consola: {0}",
 "Búsqueda: \"{0}\"",
 "{0} se eliminó de {1}.",
-"El juego sigue marcado como COMPRADO en la pestaña {0} (fila {1}); esa fila no se modifica."
+"El juego sigue marcado como COMPRADO en la pestaña {0} (fila {1}); esa fila no se modifica.",
+"Todos recibidos ({0})",
+"Seleccionar",
+"Toca los juegos que llegaron para marcarlos.",
+"Solo los seleccionados recibidos ({0})",
+"¿Marcar {0} juego(s) como recibidos?",
+"{0} juego(s) entraron en la colección.",
+"{0} ya estaban marcados como recibidos.",
+"{0} no se guardaron porque la lista de compras cambió desde la lectura; actualiza e inténtalo de nuevo: {1}.",
+"Cada juego entra en una fila nueva al final de la pestaña {0}, con consola, nombre, región, condición y la fecha de hoy. En compras queda RECEBIDO. Para rellenar otros campos, usa Recibido en cada juego."
 ]

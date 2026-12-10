@@ -318,6 +318,34 @@ class Repo(private val dir: File, val sheets: Sheets) {
         return ReceiveResult.Ok
     }
 
+    /** Resultado do recebimento em lote: gravados, que já estavam recebidos e os que mudaram de linha (não gravados). */
+    data class ReceiveMany(val ok: List<Item>, val jaRecebidos: List<Item>, val mudaram: List<Item>)
+
+    /**
+     * Recebimento em lote (melhoria 31): confere cada linha das compras numa leitura só; os que batem entram
+     * juntos no fim da coleção (console, nome, região, condição e data) e ficam RECEBIDO nas compras.
+     */
+    suspend fun receiveMany(buys: List<Item>): ReceiveMany {
+        if (buys.isEmpty()) return ReceiveMany(emptyList(), emptyList(), emptyList())
+        val atuais = sheets.batchGet(sheetId, buys.map { "${q(cfg.compras)}!A${it.linha}:H${it.linha}" })
+        val ok = mutableListOf<Item>(); val ja = mutableListOf<Item>(); val mud = mutableListOf<Item>()
+        buys.forEachIndexed { k, b ->
+            val cur = atuais.getOrNull(k)?.firstOrNull()
+            when {
+                cur == null || Text.norm(cur.getOrNull(2)) != Text.norm(b.nome) -> mud += b
+                Text.norm(cur.getOrNull(5)) == "RECEBIDO" -> ja += b
+                else -> ok += b
+            }
+        }
+        if (ok.isNotEmpty()) {
+            val c = cfg.colecao
+            appendRows(c.aba, c.ultima + 1, ok.map { pad(emptyCollectionRow(it.console, it.nome, it.regiao, Condicao.de(it)), c.ultima + 1) })
+            val hoje = today()
+            sheets.batchPut(sheetId, ok.map { "${q(cfg.compras)}!F${it.linha}:G${it.linha}" to listOf(listOf("RECEBIDO", hoje)) })
+        }
+        return ReceiveMany(ok, ja, mud)
+    }
+
     /** Capa escolhida (aba CAPAS, compartilhada com o app web). Valor vazio volta à capa automática. */
     suspend fun setCapa(chave: String, tipo: String, valor: String, ref: String) {
         ensureTab(Config.CAPAS, listOf("CHAVE", "TIPO", "ORIGEM", "VALOR", "REF", "DATA"))

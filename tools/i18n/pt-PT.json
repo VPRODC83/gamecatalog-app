@@ -439,5 +439,14 @@
 "Consola: {0}",
 "Pesquisa: \"{0}\"",
 "{0} foi eliminado de {1}.",
-"O jogo continua marcado como COMPRADO no separador {0} (linha {1}); essa linha não é alterada."
+"O jogo continua marcado como COMPRADO no separador {0} (linha {1}); essa linha não é alterada.",
+"Todos recebidos ({0})",
+"Selecionar",
+"Toque nos jogos que chegaram para os marcar.",
+"Apenas os selecionados recebidos ({0})",
+"Marcar {0} jogo(s) como recebidos?",
+"{0} jogo(s) entraram na coleção.",
+"{0} já estavam marcados como recebidos.",
+"{0} não foram gravados porque a lista de compras mudou desde a leitura; atualize e tente de novo: {1}.",
+"Cada jogo entra numa linha nova no fim do separador {0}, com consola, nome, região, condição e a data de hoje. Nas compras, fica RECEBIDO. Para preencher outros campos, use Recebi em cada jogo."
 ]

@@ -61,6 +61,10 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
     var q by androidx.compose.runtime.saveable.rememberSaveable(lista) { mutableStateOf("") }
     var console by androidx.compose.runtime.saveable.rememberSaveable(lista) { mutableStateOf("") }
     val rolagem = androidx.compose.foundation.lazy.rememberLazyListState()
+    // melhoria 31: recebimento em lote nas Compras (todos os mostrados ou só os marcados)
+    var selecionando by androidx.compose.runtime.saveable.rememberSaveable(lista) { mutableStateOf(false) }
+    val sel = remember(lista) { androidx.compose.runtime.mutableStateListOf<String>() }
+    var lote by remember { mutableStateOf<List<Item>?>(null) }
     val all = remember(st, lista) { st.of(lista) }
     val consoles = remember(all) { all.map { it.console.uppercase() }.filter { it.isNotBlank() }.distinct().sorted() }
     val ctx = LocalContext.current
@@ -99,6 +103,21 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
                         Text(tr("Copiar lista"))
                     }
                 }
+                if (lista == Lista.COMPRADO && shown.isNotEmpty() && st.config != null) {
+                    if (!selecionando) Chips {
+                        FilledTonalButton(onClick = { lote = shown }) { Text(tr("Todos recebidos ({0})", shown.size)) }
+                        OutlinedButton(onClick = { sel.clear(); selecionando = true }) { Text(tr("Selecionar")) }
+                    } else {
+                        Hint(tr("Toque nos jogos que chegaram para marcar."))
+                        Chips {
+                            Button(enabled = sel.isNotEmpty(), onClick = { lote = shown.filter { it.id in sel } }) { Text(tr("Apenas os selecionados recebidos ({0})", sel.size)) }
+                            TextButton(onClick = { if (sel.size == shown.size) sel.clear() else { sel.clear(); sel.addAll(shown.map { it.id }) } }) {
+                                Text(if (sel.size == shown.size) tr("Desmarcar todos") else tr("Marcar todos"))
+                            }
+                            TextButton(onClick = { sel.clear(); selecionando = false }) { Text(tr("Cancelar")) }
+                        }
+                    }
+                }
             }
         }
         if (all.isEmpty()) item {
@@ -108,13 +127,15 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
                 Lista.COMPRADO -> tr("Nenhuma compra aguardando chegada. Quando comprar um jogo, toque em Comprei.")
             })
         }
-        items(shown, key = { it.id }) { i -> ItemRow(m, i, extra = when {
+        val marcando = selecionando && lista == Lista.COMPRADO
+        items(shown, key = { it.id }) { i -> ItemRow(m, i, selecionado = if (marcando) i.id in sel else null, extra = when {
             ordem.startsWith("lanc") -> m.resolver.date(i)?.let { tr("lançamento {0}", fmtDate(it)) } ?: if (m.resolver.dateTried(i)) tr("lançamento: sem data") else null
             ordem == "recentes" || ordem == "antigos" -> addedDate(m, i)?.let { tr("adicionado em {0}", it) }
             else -> null
-        }) { onOpen(i) } }
+        }) { if (marcando) { if (i.id in sel) sel.remove(i.id) else sel.add(i.id) } else onOpen(i) } }
         item { Spacer8() }
     }
+    lote?.let { l -> ReceiveBatchDialog(m, l, onClose = { lote = null }, onDone = { sel.clear(); selecionando = false }) }
 }
 
 /**
@@ -178,9 +199,11 @@ fun sortItems(m: AppModel, l: List<Item>, ordem: String): List<Item> = when (ord
 }
 
 @Composable
-fun ItemRow(m: AppModel, i: Item, extra: String? = null, onClick: () -> Unit) {
+fun ItemRow(m: AppModel, i: Item, extra: String? = null, selecionado: Boolean? = null, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            // modo de seleção (recebimento em lote): caixa de marcar antes da capa
+            if (selecionado != null) androidx.compose.material3.Checkbox(checked = selecionado, onCheckedChange = { onClick() })
             Cover(m.coverFor(i), cn(i.console), Modifier.width(52.dp), title = i.nome)
             Column(Modifier.weight(1f)) {
                 Text(i.nome, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)

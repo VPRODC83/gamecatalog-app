@@ -317,6 +317,31 @@ fun ReceiveDialog(m: AppModel, buy: Item, onClose: () -> Unit) {
     }
 }
 
+/** Recebimento em lote (melhoria 31): confirma a lista e põe todos na coleção de uma vez. */
+@Composable
+fun ReceiveBatchDialog(m: AppModel, itens: List<Item>, onClose: () -> Unit, onDone: () -> Unit) {
+    val c = m.repo.state.value.config?.colecao ?: return
+    ConfirmDialog(tr("Marcar {0} jogo(s) como recebidos?", itens.size), tr("Pôr na coleção"), onClose, onConfirm = {
+        onClose()
+        m.run {
+            val r = m.repo.receiveMany(itens)
+            m.message = listOfNotNull(
+                if (r.ok.isNotEmpty()) tr("{0} jogo(s) entraram na coleção.", r.ok.size) else null,
+                if (r.jaRecebidos.isNotEmpty()) tr("{0} já estavam marcados como recebidos.", r.jaRecebidos.size) else null,
+                if (r.mudaram.isNotEmpty()) tr("{0} não foram gravados porque a lista de compras mudou desde a leitura; atualize e tente de novo: {1}.", r.mudaram.size, r.mudaram.joinToString(", ") { it.nome }) else null
+            ).joinToString(" ")
+            onDone()
+            m.repo.refresh()
+        }
+    }) {
+        Hint(tr("Cada jogo entra numa linha nova no fim da aba {0}, com console, nome, região, condição e a data de hoje. Nas compras, fica RECEBIDO. Para preencher outros campos, use Recebi em cada jogo.", c.aba))
+        itens.forEach { i ->
+            val cond = io.github.vprodc83.gamecatalog.data.Condicao.rotulo(io.github.vprodc83.gamecatalog.data.Condicao.de(i))
+            Text("• " + i.nome + " (" + listOf(cn(i.console), i.regiao, cond).filter { it.isNotBlank() }.joinToString(" · ") + ")")
+        }
+    }
+}
+
 /** Preços: links das lojas do Brasil e valores do PriceCharting (em dólar e convertidos). */
 @Composable
 fun PriceBox(m: AppModel, titulo: String, plataforma: String, repo: String, key: String?) {

@@ -16,6 +16,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
+import io.github.vprodc83.gamecatalog.ui.tr
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.runtime.getValue
@@ -50,7 +55,7 @@ class ScreensTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val out = File("build/screens").apply { mkdirs() }
 
-    private fun seed(extra: Int = 0): AppModel {
+    private fun seed(extra: Int = 0, maisCompras: Boolean = false): AppModel {
         val ctx = rule.activity
         val cfg = Config.build(Config.Colecao("GAMES", 0, 1, 2, 3), listOf(Config.Procurado("SFC", 0, 1, -1, "SFC", -1)), "BUYING", null)
         File(ctx.filesDir, "ajustes.json").writeText(JSONObject().put("sheetId", "teste").toString())
@@ -58,7 +63,8 @@ class ScreensTest {
             listOf("SFC", "Rockman X", "JAP", ""), listOf("MD", "Sonic the Hedgehog", "BR", "SIM")) +
             (1..extra).map { listOf("SNES", "Jogo de teste %02d".format(it), "USA", "") }
         val sfc = listOf(listOf("NOME", "STATUS"), listOf("Final Fantasy VI", ""), listOf("Seiken Densetsu 3", "COMPRADO"), listOf("Rockman X", "COMPRADO"))
-        val buy = listOf(listOf("DATA", "CONSOLE", "NOME", "REGIAO", "LISTA", "STATUS", "RECEBIDO_EM", "OBS"), listOf("01/11/2026", "N64", "Zelda Ocarina of Time", "USA", "", "COMPRADO", "", "OLX"))
+        val buy = listOf(listOf("DATA", "CONSOLE", "NOME", "REGIAO", "LISTA", "STATUS", "RECEBIDO_EM", "OBS"), listOf("01/11/2026", "N64", "Zelda Ocarina of Time", "USA", "", "COMPRADO", "", "OLX")) +
+            (if (maisCompras) listOf(listOf("02/11/2026", "SFC", "Gradius III", "JP", "SFC", "COMPRADO", "", ""), listOf("03/11/2026", "FAMICOM", "Argus", "JP", "FC", "COMPRADO", "", "")) else emptyList())
         val vals = JSONArray(listOf(games, sfc, buy).map { t -> JSONArray(t.map { JSONArray(it) }) })
         File(ctx.filesDir, "planilha-cache.json").writeText(JSONObject().put("sheetId", "teste").put("title", "JOGOS").put("config", cfg.toString()).put("em", 0L).put("vals", vals)
             .put("dropdowns", JSONObject().put("GAMES", JSONObject().put("0", JSONArray(listOf("FAMICOM", "MD", "SFC", "SNES"))).put("2", JSONArray(listOf("US", "BR", "JP"))))).toString())
@@ -74,6 +80,15 @@ class ScreensTest {
         }
         rule.mainClock.advanceTimeBy(7000)
         rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { v.draw(android.graphics.Canvas(bmp)) }
+        File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Captura a tela como está agora (sem trocar o conteúdo). */
+    private fun shot2(name: String) {
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
         val v = rule.activity.window.decorView
         val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         rule.runOnUiThread { v.draw(android.graphics.Canvas(bmp)) }
@@ -148,6 +163,23 @@ class ScreensTest {
         rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Excluir {0}?", alvo.nome)).assertExists()
         rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Sim, excluir da planilha")).assertExists()
         rule.onNodeWithText(io.github.vprodc83.gamecatalog.ui.tr("Atenção: a linha {0} da aba {1} será apagada da planilha, para todas as pessoas que usam ela. Isso não pode ser desfeito pelo app.", alvo.linha, io.github.vprodc83.gamecatalog.ui.cn(alvo.aba))).assertExists()
+    }
+
+    /** Melhoria 31: Compras com "Todos recebidos" e seleção por caixas de marcar. */
+    @Test fun receberEmLote() {
+        val m = seed(maisCompras = true)
+        shot("compras_lote") { ListScreen(m, Lista.COMPRADO) {} }
+        rule.onNodeWithText(tr("Todos recebidos ({0})", 3)).assertExists()
+        rule.onNodeWithText(tr("Selecionar")).performClick()
+        rule.onNodeWithText(tr("Apenas os selecionados recebidos ({0})", 0)).assertIsNotEnabled()
+        rule.onNodeWithText("Gradius III").performClick()
+        rule.onNodeWithText("Argus").performClick()
+        rule.waitForIdle()
+        shot2("compras_lote_selecao")
+        rule.onNodeWithText(tr("Apenas os selecionados recebidos ({0})", 2)).assertIsEnabled().performClick()
+        rule.onNodeWithText(tr("Marcar {0} jogo(s) como recebidos?", 2)).assertExists()
+        rule.onAllNodesWithText("Zelda", substring = true).assertCountEquals(1)   // só o card da lista; o diálogo lista apenas os 2 marcados
+        shot2("compras_lote_dialogo")
     }
 
     @Test fun ficha() { val m = seed(); shot("2-ficha") { DetailScreen(m, m.repo.state.value.of(Lista.COLECAO)[1]) {} } }

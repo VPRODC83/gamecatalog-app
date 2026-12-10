@@ -62,6 +62,13 @@ class Sheets(private val token: suspend () -> String) {
         call("PUT", base + id + "/values/" + enc(range) + "?valueInputOption=RAW", JSONObject().put("values", JSONArray(values.map { JSONArray(it) })))
     }
 
+    /** Grava vários intervalos numa chamada só (values:batchUpdate). */
+    suspend fun batchPut(id: String, data: List<Pair<String, List<List<String>>>>) {
+        if (data.isEmpty()) return
+        val arr = JSONArray(data.map { (r, v) -> JSONObject().put("range", r).put("values", JSONArray(v.map { JSONArray(it) })) })
+        call("POST", "$base$id/values:batchUpdate", JSONObject().put("valueInputOption", "RAW").put("data", arr))
+    }
+
     /** Acrescenta linhas no fim; devolve o número da primeira linha gravada (ou null). */
     suspend fun append(id: String, range: String, values: List<List<String>>): Int? {
         val o = call("POST", base + id + "/values/" + enc(range) + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", JSONObject().put("values", JSONArray(values.map { JSONArray(it) })))
