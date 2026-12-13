@@ -32,6 +32,7 @@ class AppModel(val ctx: Context, val auth: GoogleAuth) {
     var loggedIn by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
+    init { repo.aviso = { message = it } }
     var sharedLink by mutableStateOf<String?>(null)
     var loginError by mutableStateOf<String?>(null)
 

@@ -448,5 +448,6 @@
 "{0} game(s) added to the collection.",
 "{0} were already marked as received.",
 "{0} were not saved because the purchase list changed since it was read; refresh and try again: {1}.",
-"Each game goes into a new row at the end of the {0} tab, with console, name, region, condition and today's date. In purchases it becomes RECEBIDO. To fill in other fields, use Received on each game."
+"Each game goes into a new row at the end of the {0} tab, with console, name, region, condition and today's date. In purchases it becomes RECEBIDO. To fill in other fields, use Received on each game.",
+"New wanted tab(s): {0}. They already show in Wanted."
 ]

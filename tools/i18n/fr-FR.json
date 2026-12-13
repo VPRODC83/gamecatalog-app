@@ -448,5 +448,6 @@
 "{0} jeu(x) ajoutés à la collection.",
 "{0} étaient déjà marqués comme reçus.",
 "{0} n'ont pas été enregistrés car la liste d'achats a changé depuis la lecture ; actualisez et réessayez : {1}.",
-"Chaque jeu va sur une nouvelle ligne à la fin de l'onglet {0}, avec console, nom, région, état et la date du jour. Dans les achats, il devient RECEBIDO. Pour remplir d'autres champs, utilisez Reçu sur chaque jeu."
+"Chaque jeu va sur une nouvelle ligne à la fin de l'onglet {0}, avec console, nom, région, état et la date du jour. Dans les achats, il devient RECEBIDO. Pour remplir d'autres champs, utilisez Reçu sur chaque jeu.",
+"Nouvel(s) onglet(s) de recherchés : {0}. Ils apparaissent déjà dans Recherchés."
 ]

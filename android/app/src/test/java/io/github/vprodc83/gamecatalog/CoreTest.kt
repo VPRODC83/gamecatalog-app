@@ -257,4 +257,25 @@ class CoreTest {
         assertEquals("AA", Sheets.col(26))
         assertTrue(Updates.newer("v0.5.1", "0.5.0")); assertFalse(Updates.newer("v0.5.0", "0.5.0")); assertFalse(Updates.newer("0.4.9", "0.5"))
     }
+
+    /** Abas de procurados novas são reconhecidas pelo cabeçalho (nome + status); compras e outras abas não. */
+    @Test fun detectaAbasDeProcurados() {
+        val ps1 = io.github.vprodc83.gamecatalog.data.Config.guessProcurado("PS1", listOf("Jogo", "Ano", "Nome por região", "Preço aprox. (vendas eBay EUA)", "Genero", "Status"))!!
+        assertEquals(0, ps1.nome); assertEquals(5, ps1.status); assertEquals(-1, ps1.consoleCol); assertEquals("PS1", ps1.console)
+        val ody = io.github.vprodc83.gamecatalog.data.Config.guessProcurado("ODYSSEY", listOf("Código", "Título", "Código do Manual", "Código do Estojo", "Status"))!!
+        assertEquals(1, ody.nome); assertEquals(4, ody.status)
+        assertEquals("FAMICOM", io.github.vprodc83.gamecatalog.data.Config.guessProcurado("FC", listOf("Jogo", "Status"))!!.console)
+        val comConsole = io.github.vprodc83.gamecatalog.data.Config.guessProcurado("PROCURADOS", listOf("CONSOLE", "NOME", "STATUS", "OBS"))!!
+        assertEquals(0, comConsole.consoleCol); assertEquals("", comConsole.console); assertEquals(3, comConsole.info)
+        assertNull(io.github.vprodc83.gamecatalog.data.Config.guessProcurado("BUYING", listOf("DATA", "CONSOLE", "NOME", "REGIÃO", "LISTA", "STATUS", "DATA RECEBIDO", "OBS")))
+        assertNull(io.github.vprodc83.gamecatalog.data.Config.guessProcurado("COMPRAS", io.github.vprodc83.gamecatalog.data.Config.BUY_HEAD))
+        assertNull(io.github.vprodc83.gamecatalog.data.Config.guessProcurado("LPs", listOf("Artista", "Album")))
+        assertNull(io.github.vprodc83.gamecatalog.data.Config.guessProcurado("CONTROLES", listOf("CONSOLE", "FABRICANTE", "MODELO")))
+        assertNull(io.github.vprodc83.gamecatalog.data.Config.guessProcurado("GAMES", listOf("CONSOLE", "NOME", "EU/USA/BR/JAP/ASIA?", "CIB?")))
+        // abas tiradas à mão ficam em "ignorar" e a lista nova substitui a antiga
+        val c = io.github.vprodc83.gamecatalog.data.Config.build(io.github.vprodc83.gamecatalog.data.Config.Colecao("GAMES", 0, 1, 2, 9), listOf(ody), "BUYING", null)
+            .withProcurados(listOf(ody, ps1), listOf("PS2"))
+        assertEquals(listOf("ODYSSEY", "PS1"), c.procurados.map { it.aba }); assertEquals(listOf("PS2"), c.ignorados)
+        assertEquals(listOf("PS2"), io.github.vprodc83.gamecatalog.data.Config.parse(c.toString())!!.ignorados)
+    }
 }

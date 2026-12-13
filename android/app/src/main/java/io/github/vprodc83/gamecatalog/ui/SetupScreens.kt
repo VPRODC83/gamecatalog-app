@@ -111,10 +111,15 @@ fun MappingScreen(m: AppModel, onSaved: () -> Unit) {
     var cReg by remember(colTab) { mutableStateOf(guessCol(colTab, "^(REGIAO|REGION|REG|EUUSA).*", true)) }
     var cAdd by remember(colTab) { mutableStateOf(guessCol(colTab, "^ADICIONADO.*", true)) }
     val wanted = remember { mutableStateListOf<Config.Procurado>().apply {
-        addAll(prev?.procurados ?: tabs.filter { T.norm(it).matches("^(SFC|FC|ODYSSEY|PROCURADOS|WANTED|WISHLIST|DESEJOS)$".toRegex()) }.map { t ->
-            Config.Procurado(t, guessCol(t, "^(NOME|JOGO|TITULO|NAME).*", false), guessCol(t, "^(STATUS|SITUACAO).*", true), guessCol(t, "^(CONSOLE|PLATAFORMA).*", true),
-                if (T.norm(t).matches("^(SFC|FC|NES|SNES|MD|MS|ODYSSEY|N64|PS[0-9]?)$".toRegex())) (if (T.norm(t) == "FC") "FAMICOM" else t.uppercase()) else "", guessCol(t, "^(OBS|INFO|NOTA).*", true),
-                guessCol(t, "^ADICIONADO.*", true))
+        // as já configuradas + qualquer aba com colunas de nome e de status (o mesmo critério da detecção automática)
+        val base = prev?.procurados ?: emptyList()
+        val ign = prev?.ignorados ?: emptyList()
+        addAll(base)
+        addAll(tabs.filter { t -> base.none { it.aba == t } && t !in ign && t != prev?.colecao?.aba && t != prev?.compras }
+            .mapNotNull { t -> Config.guessProcurado(t, d.second[t] ?: emptyList()) }
+            )
+        if (base.isEmpty() && isEmpty()) addAll(tabs.filter { T.norm(it).matches("^(PROCURADOS|WANTED|WISHLIST|DESEJOS)$".toRegex()) }.map { t ->
+            Config.Procurado(t, guessCol(t, "^(NOME|JOGO|TITULO|NAME).*", false), -1, guessCol(t, "^(CONSOLE|PLATAFORMA).*", true), "", guessCol(t, "^(OBS|INFO|NOTA).*", true))
         })
     } }
     var buyTab by remember { mutableStateOf(prev?.compras ?: tabs.firstOrNull { T.norm(it).matches("^(BUYING|COMPRAS)$".toRegex()) } ?: "COMPRAS") }
@@ -147,7 +152,9 @@ fun MappingScreen(m: AppModel, onSaved: () -> Unit) {
             if (cCons == cNome) { err = tr("Console e nome precisam ser colunas diferentes."); return@Button }
             val heads = d.second[colTab] ?: emptyList()
             val last = maxOf(heads.indexOfLast { it.isNotBlank() }, cCons, cNome, cReg, cAdd)
-            val cfg = Config.build(Config.Colecao(colTab, cCons, cNome, cReg, last, cAdd), wanted.toList(), buyTab.trim().ifBlank { "COMPRAS" }, prev)
+            // abas reconhecíveis que você deixou de fora não voltam sozinhas na próxima leitura
+            val ignorar = tabs.filter { t -> wanted.none { it.aba == t } && t != colTab && t != buyTab.trim() && Config.guessProcurado(t, d.second[t] ?: emptyList()) != null }
+            val cfg = Config.build(Config.Colecao(colTab, cCons, cNome, cReg, last, cAdd), wanted.toList(), buyTab.trim().ifBlank { "COMPRAS" }, prev).withProcurados(wanted.toList(), ignorar)
             scope.launch { m.busy = true; try { m.repo.saveConfig(cfg); m.repo.refresh(); onSaved() } catch (e: Exception) { err = Repo.friendly(e) } finally { m.busy = false } }
         }, enabled = !m.busy, modifier = Modifier.fillMaxWidth()) { Text(tr("Salvar e começar")) }
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }

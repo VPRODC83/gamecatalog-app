@@ -59,8 +59,9 @@ class Repo(private val dir: File, val sheets: Sheets) {
     suspend fun refresh(): State {
         val id = sheetId.ifBlank { throw IllegalStateException(tr("Nenhuma planilha escolhida")) }
         val meta = sheets.meta(id)
-        val cfg = if (Config.TAB in meta.tabs) Config.parse(sheets.get(id, q(Config.TAB) + "!A1").firstOrNull()?.firstOrNull()) else null
-        if (cfg == null) { _state.value = State(sheetId = id, title = meta.title); return _state.value }
+        val cfg0 = if (Config.TAB in meta.tabs) Config.parse(sheets.get(id, q(Config.TAB) + "!A1").firstOrNull()?.firstOrNull()) else null
+        if (cfg0 == null) { _state.value = State(sheetId = id, title = meta.title); return _state.value }
+        val cfg = abasDeProcurados(id, meta.tabs, cfg0)
         val c = cfg.colecao
         val ranges = mutableListOf("${q(c.aba)}!A1:${col(c.ultima)}5000")
         cfg.procurados.forEach { ranges.add("${q(it.aba)}!A1:Z5000") }
@@ -74,6 +75,29 @@ class Repo(private val dir: File, val sheets: Sheets) {
         _state.value = st
         runCatching { saveCache(st, vals, meta.tabs) }
         return st
+    }
+
+    /** Avisos para a tela (ex.: abas de procurados novas); o AppModel mostra como mensagem. */
+    var aviso: ((String) -> Unit)? = null
+
+    /**
+     * Procurados acompanham as abas da planilha: aba nova com colunas de nome e de status entra sozinha
+     * (e fica salva em APP_CONFIG); aba de procurados apagada sai da leitura em vez de travar tudo.
+     */
+    private suspend fun abasDeProcurados(id: String, tabs: List<String>, cfg: Config): Config {
+        val existentes = cfg.procurados.filter { it.aba in tabs }
+        val conhecidas = setOf(cfg.colecao.aba, cfg.compras, Config.TAB, Config.CAPAS, Config.PRECOS) + cfg.procurados.map { it.aba } + cfg.ignorados
+        val cand = tabs.filter { it !in conhecidas }
+        val novos = if (cand.isEmpty()) emptyList() else runCatching {
+            val heads = sheets.batchGet(id, cand.map { "${q(it)}!A1:Z1" })
+            cand.mapIndexedNotNull { i, t -> Config.guessProcurado(t, heads.getOrNull(i)?.firstOrNull() ?: emptyList()) }
+        }.getOrDefault(emptyList())
+        if (novos.isEmpty() && existentes.size == cfg.procurados.size) return cfg
+        if (novos.isEmpty()) return cfg.withProcurados(existentes)   // só deixa de ler a aba que sumiu; a configuração salva fica como está
+        val nova = cfg.withProcurados(existentes + novos)
+        runCatching { sheets.put(id, "${q(Config.TAB)}!A1:B1", listOf(listOf(nova.toString(), "Configuração do app Game Catalog. Não edite esta aba à mão."))) }
+        aviso?.invoke(tr("Nova(s) aba(s) de procurados: {0}. Já aparecem em Procurados.", novos.joinToString(", ") { it.aba }))
+        return nova
     }
 
     private fun pad(r: List<String>?, n: Int) = List(n) { k -> r?.getOrNull(k)?.trim() ?: "" }
