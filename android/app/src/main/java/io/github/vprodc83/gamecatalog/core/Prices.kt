@@ -18,7 +18,7 @@ object Prices {
     data class World(val loose: Double?, val cib: Double?, val novo: Double?, val url: String, val produto: String)
 
     private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
-    private const val UA = "Mozilla/5.0 (Linux; Android 14) GameCatalog/1.0 (+https://github.com/VPRODC83/gamecatalog-app)"
+    private const val UA = "Mozilla/5.0 (Linux; Android 14) GameCatalog/1.0 (+https://github.com/vprodc83-apps/gamecatalog)"
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 

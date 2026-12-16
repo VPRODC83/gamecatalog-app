@@ -16,7 +16,7 @@ object CoverSources {
     data class Hit(val url: String, val fonte: String, val titulo: String, val tipo: String = "capa", val lancamento: String? = null)
 
     private val http = OkHttpClient.Builder().connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
-    private const val UA = "GameCatalog/1.0 (Android; +https://github.com/VPRODC83/gamecatalog-app)"
+    private const val UA = "GameCatalog/1.0 (Android; +https://github.com/vprodc83-apps/gamecatalog)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, ua: String = UA): String? = runCatching {
         http.newCall(Request.Builder().url(url).header("User-Agent", ua).build()).execute().use { r -> if (r.isSuccessful) r.body?.string() else null }

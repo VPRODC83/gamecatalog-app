@@ -66,7 +66,7 @@ class ImageRecognizer(private val m: AppModel) {
     }
 
     companion object {
-        const val BASE = "https://github.com/VPRODC83/gamecatalog-app/releases/download/indices/"
+        const val BASE = "https://github.com/vprodc83-apps/gamecatalog/releases/download/indices/"
         /** Pontos confirmados a partir dos quais o resultado é seguro / vale como sugestão. */
         const val SEGURO = 20
         const val SUGESTAO = 10

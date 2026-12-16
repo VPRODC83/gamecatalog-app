@@ -41,7 +41,7 @@ import java.util.Date
 import java.util.Locale
 
 object Updates {
-    const val REPO = "VPRODC83/gamecatalog-app"
+    const val REPO = "vprodc83-apps/gamecatalog"
     data class Release(val versao: String, val apk: String?, val pagina: String)
 
     fun appVersion(ctx: Context): String = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0"

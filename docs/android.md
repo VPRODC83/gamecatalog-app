@@ -23,7 +23,7 @@ A configuração das abas e colunas fica na própria planilha (aba APP_CONFIG), 
 O APK é assinado com uma chave guardada **criptografada** no repositório
 (`android/app/release.keystore.enc`). Só o GitHub Actions, com a senha, consegue usá-la.
 
-1. Abra https://github.com/VPRODC83/gamecatalog-app/settings/secrets/actions
+1. Abra https://github.com/vprodc83-apps/gamecatalog/settings/secrets/actions
 2. **New repository secret**
 3. Name: `ANDROID_KEY_PASSWORD`
 4. Secret: a senha que o Claude enviou na conversa
@@ -56,7 +56,7 @@ tela "O Google não verificou este app" → **Continuar**. Isso é normal nesta 
 
 ## Passo 3 — Instalar no celular
 
-1. No celular, abra https://github.com/VPRODC83/gamecatalog-app/releases/latest
+1. No celular, abra https://github.com/vprodc83-apps/gamecatalog/releases/latest
 2. Toque em **gamecatalog.apk** para baixar.
 3. Abra o arquivo baixado. Na primeira vez o Android pede para **permitir instalar apps desta
    fonte** (o navegador): permita e volte.
@@ -107,7 +107,7 @@ pedir acesso; não há cobrança nem cartão. Ele dá duas chaves:
    o formulário (pode usar o texto abaixo) e envie. A mesma conta passa a valer no fórum.
 3. Espere a aprovação (é manual; pode levar alguns dias).
 4. Com a conta aprovada, abra https://api.thegamesdb.net/key.php (logado) e copie a **Public API Key**.
-5. No GitHub, em https://github.com/VPRODC83/gamecatalog-app/settings/secrets/actions → **New repository secret**:
+5. No GitHub, em https://github.com/vprodc83-apps/gamecatalog/settings/secrets/actions → **New repository secret**:
    Name `TGDB_API_KEY`, Secret = a chave pública. A próxima versão do app já sai usando o TheGamesDB.
 
 Texto sugerido para o pedido (em inglês):
@@ -115,7 +115,7 @@ Texto sugerido para o pedido (em inglês):
 > **Subject:** API key request — Game Catalog (free, open-source Android collection manager)
 >
 > Hi! I'd like to request API access for **Game Catalog**, a free and open-source Android app for managing a personal
-> video game collection stored in the user's own Google Sheets spreadsheet (source: https://github.com/VPRODC83/gamecatalog-app,
+> video game collection stored in the user's own Google Sheets spreadsheet (source: https://github.com/vprodc83-apps/gamecatalog,
 > site: https://vprodc83.github.io/). We would use the **public key** only, from the app, to look up **box art** for games
 > that our primary source (libretro-thumbnails) doesn't have — mostly modern consoles and Brazilian releases.
 > Usage is small: a lookup by name + platform and one images call per game without cover, cached on the device, so a
