@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Preços sem chave de nenhum serviço:
  * - links prontos para as buscas nas lojas brasileiras (abrem no navegador);
- * - valores do PriceCharting (solto, completo e lacrado, em dólar), lidos da página pública do jogo;
+ * - valores do PriceCharting (solto, completo e lacrado, em dólar), lidos da página pública do jogo (só na versão do GitHub, ver [Dist]);
  * - cotação do dólar (AwesomeAPI).
  * Mercado Livre e outras lojas não permitem leitura automática, por isso ficam só como links.
  */
@@ -18,7 +18,7 @@ object Prices {
     data class World(val loose: Double?, val cib: Double?, val novo: Double?, val url: String, val produto: String)
 
     private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
-    private const val UA = "Mozilla/5.0 (Linux; Android 14) GameCatalog/1.0 (+https://github.com/VPRODC83/gamecatalog-app)"
+    private const val UA = "Mozilla/5.0 (Linux; Android 14) GameCatalog/1.0 (+https://github.com/vprodc83-apps/gamecatalog)"
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
@@ -64,6 +64,7 @@ object Prices {
 
     /** Página de produto do PriceCharting para o jogo: (endereço, html, nome do produto). */
     fun productPage(titulo: String, consoleRepo: String): Triple<String, String, String>? {
+        if (!Dist.sitePages) return null   // versão da Play: o PriceCharting não autoriza leitura automática
         val (finalUrl, html) = get("https://www.pricecharting.com/search-products?type=prices&q=${enc(titulo)}")
         if (finalUrl.contains("/game/")) return Triple(finalUrl, html, titulo)
         val hint = pcConsole(consoleRepo)
@@ -104,7 +105,7 @@ object Prices {
     }
 
     /** Jogo pelo código de barras (UPC/EAN da caixa), pela busca do PriceCharting: (título, console do PriceCharting, endereço). */
-    fun byBarcode(code: String): Triple<String, String, String>? = runCatching {
+    fun byBarcode(code: String): Triple<String, String, String>? = if (!Dist.sitePages) null else runCatching {
         val (u, html) = get("https://www.pricecharting.com/search-products?type=prices&q=${enc(code)}")
         val url = if (u.contains("/game/")) u else parseSearch(html).singleOrNull()?.first ?: return null
         val page = if (url == u) html else get(url).second

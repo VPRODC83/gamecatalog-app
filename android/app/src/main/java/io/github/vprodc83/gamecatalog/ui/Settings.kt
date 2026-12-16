@@ -41,7 +41,7 @@ import java.util.Date
 import java.util.Locale
 
 object Updates {
-    const val REPO = "VPRODC83/gamecatalog-app"
+    const val REPO = "vprodc83-apps/gamecatalog"
     data class Release(val versao: String, val apk: String?, val pagina: String)
 
     fun appVersion(ctx: Context): String = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0"
@@ -173,7 +173,8 @@ fun SettingsScreen(m: AppModel, onChangeSheet: () -> Unit, onMapping: () -> Unit
                 m.auth.email?.let { Hint(tr("Conta: {0}", it)) }
                 Picker(tr("Idioma"), I18n.lang, I18n.langs.map { it.code to it.nome }) { I18n.set(it) }
                 StorageBox(m)
-                OutlinedButton(onClick = {
+                // versão da Play: atualizações chegam só pela loja
+                if (io.github.vprodc83.gamecatalog.core.Dist.autoUpdate) OutlinedButton(onClick = {
                     upd = tr("Verificando…")
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { runCatching { Updates.latest() }.getOrNull() }

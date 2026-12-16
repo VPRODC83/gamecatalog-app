@@ -10,7 +10,7 @@ python tools/build_indices.py baixar <pasta> <acervo>  → <pasta>/<acervo>/img/
 import concurrent.futures as cf, io, json, os, re, sys, urllib.request, xml.etree.ElementTree as ET, zipfile
 from PIL import Image
 
-UA = "GameCatalog/1.0 (+https://github.com/VPRODC83/gamecatalog-app)"
+UA = "GameCatalog/1.0 (+https://github.com/vprodc83-apps/gamecatalog)"
 PX = 480
 
 # plataforma do LaunchBox → acervo usado no app (mesmos nomes do catálogo)

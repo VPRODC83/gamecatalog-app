@@ -3,7 +3,7 @@
 App gratuito para controlar uma coleção de videogames numa planilha do Google Sheets, compartilhável com a família:
 identificar jogos pela foto (no próprio celular ou com o Google Lens), ver capas, controlar procurados e compras e consultar preços no Brasil e no mundo.
 
-- **Baixar:** [gamecatalog.apk da última versão](https://github.com/VPRODC83/gamecatalog-app/releases/latest/download/gamecatalog.apk) · site: https://vprodc83.github.io/
+- **Baixar:** [gamecatalog.apk da última versão](https://github.com/vprodc83-apps/gamecatalog/releases/latest/download/gamecatalog.apk) · site: https://vprodc83.github.io/
 - **Guia do dono (Google Cloud, assinatura, Play Store):** [docs/android.md](docs/android.md)
 - **Melhorias pedidas e instaladas:** [docs/melhorias.md](docs/melhorias.md)
 
@@ -34,14 +34,15 @@ Só o dono (VPRODC83) escreve neste repositório.
 Também dá para rodar à mão em **Actions → Publicar versão → Run workflow**. O workflow confere `github.actor == 'VPRODC83'`
 e o nome do repositório, e todas as Actions estão presas a um commit (SHA).
 
-Para conferir que um APK saiu daqui: `gh attestation verify gamecatalog.apk --repo VPRODC83/gamecatalog-app`.
+Para conferir que um APK saiu daqui: `gh attestation verify gamecatalog.apk --repo vprodc83-apps/gamecatalog`.
 
 ## Desenvolvimento
 
 ```
 cd android
 python ../tools/build_libretro.py /tmp/libretro && python ../tools/build_catalog.py /tmp/libretro app/src/main/assets/catalog.json.gz
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testGithubDebugUnitTest assembleGithubDebug   # versão do GitHub (APK)
+./gradlew bundlePlayRelease                               # versão da Google Play (AAB)
 ```
 
 O teste `ScreensTest` (Robolectric) salva imagens das telas em `android/app/build/screens/`.
