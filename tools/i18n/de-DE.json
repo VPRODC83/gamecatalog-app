@@ -449,5 +449,8 @@
 "{0} waren bereits als erhalten markiert.",
 "{0} wurden nicht gespeichert, weil sich die Einkaufsliste seit dem Lesen geändert hat; aktualisiere und versuche es erneut: {1}.",
 "Jedes Spiel kommt in eine neue Zeile am Ende des Tabs {0}, mit Konsole, Name, Region, Zustand und heutigem Datum. Bei den Käufen wird es RECEBIDO. Für weitere Felder nutze Erhalten bei jedem Spiel.",
-"Neue Gesucht-Tab(s): {0}. Sie erscheinen bereits unter Gesucht."
+"Neue Gesucht-Tab(s): {0}. Sie erscheinen bereits unter Gesucht.",
+"Spiel hinzufügen",
+"Bereits in der Liste {0} (Zeile {1}).",
+"Dort ist es als COMPRADO markiert."
 ]

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
@@ -65,6 +66,7 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
     var selecionando by androidx.compose.runtime.saveable.rememberSaveable(lista) { mutableStateOf(false) }
     val sel = remember(lista) { androidx.compose.runtime.mutableStateListOf<String>() }
     var lote by remember { mutableStateOf<List<Item>?>(null) }
+    var incluir by remember { mutableStateOf(false) }
     val all = remember(st, lista) { st.of(lista) }
     val consoles = remember(all) { all.map { it.console.uppercase() }.filter { it.isNotBlank() }.distinct().sorted() }
     val ctx = LocalContext.current
@@ -103,6 +105,9 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
                         Text(tr("Copiar lista"))
                     }
                 }
+                // incluir um jogo direto nos procurados (já com a aba do console filtrado e o texto da busca)
+                if (lista == Lista.PROCURADO && st.config?.procurados?.isNotEmpty() == true)
+                    OutlinedButton(onClick = { incluir = true }) { Icon(Icons.Default.Add, null, Modifier.padding(end = 6.dp)); Text(tr("Adicionar jogo")) }
                 if (lista == Lista.COMPRADO && shown.isNotEmpty() && st.config != null) {
                     if (!selecionando) Chips {
                         FilledTonalButton(onClick = { lote = shown }) { Text(tr("Todos recebidos ({0})", shown.size)) }
@@ -134,6 +139,11 @@ fun ListScreen(m: AppModel, lista: Lista, onOpen: (Item) -> Unit) {
             else -> null
         }) { if (marcando) { if (i.id in sel) sel.remove(i.id) else sel.add(i.id) } else onOpen(i) } }
         item { Spacer8() }
+    }
+    if (incluir) {
+        val tabs = st.config?.procurados ?: emptyList()
+        val aba = if (console.isBlank()) null else tabs.firstOrNull { cn(it.console.ifBlank { it.aba }) == cn(console) || it.console.equals(console, true) }?.aba
+        WantDialog(m, console, q.trim(), aba) { incluir = false }
     }
     lote?.let { l -> ReceiveBatchDialog(m, l, onClose = { lote = null }, onDone = { sel.clear(); selecionando = false }) }
 }

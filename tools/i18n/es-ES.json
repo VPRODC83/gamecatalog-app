@@ -449,5 +449,8 @@
 "{0} ya estaban marcados como recibidos.",
 "{0} no se guardaron porque la lista de compras cambió desde la lectura; actualiza e inténtalo de nuevo: {1}.",
 "Cada juego entra en una fila nueva al final de la pestaña {0}, con consola, nombre, región, condición y la fecha de hoy. En compras queda RECEBIDO. Para rellenar otros campos, usa Recibido en cada juego.",
-"Nueva(s) pestaña(s) de buscados: {0}. Ya aparecen en Buscados."
+"Nueva(s) pestaña(s) de buscados: {0}. Ya aparecen en Buscados.",
+"Añadir juego",
+"Ya está en la lista {0} (fila {1}).",
+"Allí está marcado COMPRADO."
 ]

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.assertCountEquals
 import io.github.vprodc83.gamecatalog.ui.tr
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -180,6 +181,19 @@ class ScreensTest {
         rule.onNodeWithText(tr("Marcar {0} jogo(s) como recebidos?", 2)).assertExists()
         rule.onAllNodesWithText("Zelda", substring = true).assertCountEquals(1)   // só o card da lista; o diálogo lista apenas os 2 marcados
         shot2("compras_lote_dialogo")
+    }
+
+    /** Adicionar jogo direto nos procurados: botão na lista e aviso de jogo já na aba. */
+    @Test fun adicionarNosProcurados() {
+        val m = seed()
+        shot("procurados_adicionar") { ListScreen(m, Lista.PROCURADO) {} }
+        rule.onNodeWithText(tr("Adicionar jogo")).assertIsEnabled()
+        val st = m.repo.state.value
+        // em aberto, já comprado (some da lista, mas conta), outra aba e nome novo
+        org.junit.Assert.assertEquals("Final Fantasy VI", io.github.vprodc83.gamecatalog.ui.procuradoRepetido(st, "SFC", "final fantasy vi")?.nome)
+        org.junit.Assert.assertEquals("COMPRADO", io.github.vprodc83.gamecatalog.ui.procuradoRepetido(st, "SFC", "Seiken Densetsu 3")?.status)
+        org.junit.Assert.assertNull(io.github.vprodc83.gamecatalog.ui.procuradoRepetido(st, "FC", "Final Fantasy VI"))
+        org.junit.Assert.assertNull(io.github.vprodc83.gamecatalog.ui.procuradoRepetido(st, "SFC", "Axelay"))
     }
 
     @Test fun ficha() { val m = seed(); shot("2-ficha") { DetailScreen(m, m.repo.state.value.of(Lista.COLECAO)[1]) {} } }

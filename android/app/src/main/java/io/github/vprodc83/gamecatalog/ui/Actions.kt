@@ -1,5 +1,6 @@
 package io.github.vprodc83.gamecatalog.ui
 
+import io.github.vprodc83.gamecatalog.core.Text
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -214,13 +215,25 @@ fun AddCollectionDialog(m: AppModel, console0: String, nome0: String, regiao0: S
     }
 }
 
+/** O mesmo jogo já na aba de procurados (em aberto ou já COMPRADO), ou null. */
+fun procuradoRepetido(st: io.github.vprodc83.gamecatalog.data.Repo.State, aba: String?, nome: String): Item? {
+    val n = Text.norm(nome)
+    if (n.isBlank() || aba == null) return null
+    return (st.items + st.wantedBought).firstOrNull { it.lista == Lista.PROCURADO && it.aba == aba && Text.norm(it.nome) == n }
+}
+
 @Composable
-fun WantDialog(m: AppModel, console0: String, nome0: String, onClose: () -> Unit) {
+fun WantDialog(m: AppModel, console0: String, nome0: String, aba0: String? = null, onClose: () -> Unit) {
     val tabs = m.repo.state.value.config?.procurados ?: emptyList()
-    var wi by remember { mutableStateOf(tabs.indexOfFirst { it.console.isNotBlank() && m.repo.platformOf(it.console) == m.repo.platformOf(console0) }.coerceAtLeast(0)) }
+    var wi by remember { mutableStateOf((aba0?.let { a -> tabs.indexOfFirst { it.aba == a } } ?: -1).takeIf { it >= 0 }
+        ?: tabs.indexOfFirst { it.console.isNotBlank() && m.repo.platformOf(it.console) == m.repo.platformOf(console0) }.coerceAtLeast(0)) }
     var console by remember { mutableStateOf(console0) }; var nome by remember { mutableStateOf(nome0) }; var info by remember { mutableStateOf("") }
     var cond by remember { mutableStateOf("") }
-    val have = remember(nome, console) { m.repo.find(nome, console.ifBlank { null }).filter { it.item.lista == Lista.COLECAO }.map { it.item } }
+    // aba com console fixo (SFC, PS1…): o console é o da aba
+    val consoleEf = tabs.getOrNull(wi)?.let { if (it.consoleCol >= 0) console else it.console.ifBlank { console } } ?: console
+    val have = remember(nome, consoleEf) { m.repo.find(nome, consoleEf.ifBlank { null }).filter { it.item.lista == Lista.COLECAO }.map { it.item } }
+    // o mesmo jogo já na aba escolhida (em aberto ou já comprado)
+    val repetido = remember(nome, wi) { procuradoRepetido(m.repo.state.value, tabs.getOrNull(wi)?.aba, nome) }
     ConfirmDialog(tr("Quero este jogo"), tr("Incluir nos procurados"), onClose, enabled = nome.isNotBlank() && tabs.isNotEmpty(), onConfirm = {
         onClose(); m.run { m.repo.addWanted(console, nome.trim(), wi, info); m.repo.refresh(); m.message = tr("Incluído em {0}.", cn(tabs[wi].aba)) }
     }) {
@@ -231,6 +244,7 @@ fun WantDialog(m: AppModel, console0: String, nome0: String, onClose: () -> Unit
         // a condição desejada não é gravada nos procurados: serve para o aviso (ex.: procurar o CIB de um loose)
         CondicaoField(cond) { cond = it }
         VersionNotice(m, have, "", cond)
+        repetido?.let { r -> Text(tr("Já está na lista {0} (linha {1}).", cn(r.aba), r.linha) + if (Text.norm(r.status) == "COMPRADO") " " + tr("Lá ele está marcado COMPRADO.") else "", color = MaterialTheme.colorScheme.error) }
         Hint(tr("Será uma linha nova no fim da aba."))
     }
 }
