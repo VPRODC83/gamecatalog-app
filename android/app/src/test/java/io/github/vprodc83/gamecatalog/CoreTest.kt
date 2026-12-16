@@ -278,4 +278,23 @@ class CoreTest {
         assertEquals(listOf("ODYSSEY", "PS1"), c.procurados.map { it.aba }); assertEquals(listOf("PS2"), c.ignorados)
         assertEquals(listOf("PS2"), io.github.vprodc83.gamecatalog.data.Config.parse(c.toString())!!.ignorados)
     }
+
+    /** Versão da Play: só imagens da Wikipédia com licença livre entram como capa. */
+    @Test fun wikipediaLicense() {
+        fun js(nonFree: String?, lic: String?) = """{"query":{"pages":{"-1":{"imageinfo":[{"extmetadata":{""" +
+            listOfNotNull(nonFree?.let { "\"NonFree\":{\"value\":\"$it\"}" }, lic?.let { "\"LicenseShortName\":{\"value\":\"$it\"}" }).joinToString(",") + "}}]}}}}"
+        assertTrue(io.github.vprodc83.gamecatalog.core.CoverSources.freeFromImageInfo(js(null, "CC BY-SA 4.0")))
+        assertTrue(io.github.vprodc83.gamecatalog.core.CoverSources.freeFromImageInfo(js(null, "Public domain")))
+        assertFalse(io.github.vprodc83.gamecatalog.core.CoverSources.freeFromImageInfo(js("true", "Fair use")))
+        assertFalse(io.github.vprodc83.gamecatalog.core.CoverSources.freeFromImageInfo(js(null, null)))
+        assertFalse(io.github.vprodc83.gamecatalog.core.CoverSources.freeFromImageInfo("{}"))
+    }
+
+    /** A versão do GitHub mantém o atualizador; a da Play não tem. */
+    @Test fun distribution() {
+        val d = io.github.vprodc83.gamecatalog.core.Dist
+        assertEquals(!BuildConfig.PLAY, d.autoUpdate)
+        assertEquals(!BuildConfig.PLAY, d.sitePages)
+        assertEquals(BuildConfig.PLAY, d.freeImagesOnly)
+    }
 }

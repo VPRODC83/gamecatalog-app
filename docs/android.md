@@ -23,7 +23,7 @@ A configuração das abas e colunas fica na própria planilha (aba APP_CONFIG), 
 O APK é assinado com uma chave guardada **criptografada** no repositório
 (`android/app/release.keystore.enc`). Só o GitHub Actions, com a senha, consegue usá-la.
 
-1. Abra https://github.com/VPRODC83/gamecatalog-app/settings/secrets/actions
+1. Abra https://github.com/vprodc83-apps/gamecatalog/settings/secrets/actions
 2. **New repository secret**
 3. Name: `ANDROID_KEY_PASSWORD`
 4. Secret: a senha que o Claude enviou na conversa
@@ -56,7 +56,7 @@ tela "O Google não verificou este app" → **Continuar**. Isso é normal nesta 
 
 ## Passo 3 — Instalar no celular
 
-1. No celular, abra https://github.com/VPRODC83/gamecatalog-app/releases/latest
+1. No celular, abra https://github.com/vprodc83-apps/gamecatalog/releases/latest
 2. Toque em **gamecatalog.apk** para baixar.
 3. Abra o arquivo baixado. Na primeira vez o Android pede para **permitir instalar apps desta
    fonte** (o navegador): permita e volte.
@@ -86,10 +86,15 @@ O Play Protect pode avisar que o app é desconhecido (ainda não está na Play S
      permissão mostrando o nome do app e o escopo → colar o link da planilha → mostrar a coleção →
      fotografar um cartucho → tocar em "Comprei" → mostrar a linha nova na planilha no Google Sheets.
 2. **Play Store:** com a conta de desenvolvedor (taxa única de US$ 25), crie o app com o pacote
-   `io.github.vprodc83.gamecatalog`. A Play Store assina com uma chave própria: depois de enviar a
-   primeira versão, copie o SHA-1 da "chave de assinatura de apps" (Play Console → Integridade do app)
-   e crie **mais um** cliente Android no Google Cloud com esse SHA-1. Peça ao Claude para gerar o
-   formato `.aab` no workflow quando chegar nesse ponto.
+   `io.github.vprodc83.gamecatalog`. Cada versão publicada já traz o arquivo `gamecatalog-play.aab`
+   na página da release: é ele que se envia à Play (ele não instala direto no celular).
+   - **Chave:** na primeira versão, em Integridade do app, escolha usar a **chave já existente** (a mesma
+     do `release.keystore.enc`). Assim quem instalou pelo GitHub atualiza pela Play sem perder nada e
+     o cliente Android do Google Cloud continua valendo. Se preferir a chave do Google, copie o SHA-1 da
+     "chave de assinatura de apps" e crie **mais um** cliente Android no Google Cloud com esse SHA-1.
+   - **Diferenças da versão da Play** (variante `play`, ver `core/Dist.kt`): não tem "Procurar
+     atualização"; não lê páginas do PriceCharting e do VGDB (ficam só os links para abrir os sites);
+     da Wikipédia só entram imagens com licença livre. A versão do GitHub (variante `github`) continua igual.
 
 ## Chave do TheGamesDB (capas) — passo a passo
 
@@ -107,7 +112,7 @@ pedir acesso; não há cobrança nem cartão. Ele dá duas chaves:
    o formulário (pode usar o texto abaixo) e envie. A mesma conta passa a valer no fórum.
 3. Espere a aprovação (é manual; pode levar alguns dias).
 4. Com a conta aprovada, abra https://api.thegamesdb.net/key.php (logado) e copie a **Public API Key**.
-5. No GitHub, em https://github.com/VPRODC83/gamecatalog-app/settings/secrets/actions → **New repository secret**:
+5. No GitHub, em https://github.com/vprodc83-apps/gamecatalog/settings/secrets/actions → **New repository secret**:
    Name `TGDB_API_KEY`, Secret = a chave pública. A próxima versão do app já sai usando o TheGamesDB.
 
 Texto sugerido para o pedido (em inglês):
@@ -115,7 +120,7 @@ Texto sugerido para o pedido (em inglês):
 > **Subject:** API key request — Game Catalog (free, open-source Android collection manager)
 >
 > Hi! I'd like to request API access for **Game Catalog**, a free and open-source Android app for managing a personal
-> video game collection stored in the user's own Google Sheets spreadsheet (source: https://github.com/VPRODC83/gamecatalog-app,
+> video game collection stored in the user's own Google Sheets spreadsheet (source: https://github.com/vprodc83-apps/gamecatalog,
 > site: https://vprodc83.github.io/). We would use the **public key** only, from the app, to look up **box art** for games
 > that our primary source (libretro-thumbnails) doesn't have — mostly modern consoles and Brazilian releases.
 > Usage is small: a lookup by name + platform and one images call per game without cover, cached on the device, so a

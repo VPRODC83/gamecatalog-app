@@ -16,7 +16,7 @@ PLATAFORMAS = {
     "@XSX": ("Q98973368", "Xbox Series X|S"),
     "@XONE": ("Q13361286", "Xbox One"),
 }
-UA = "GameCatalog/1.0 (+https://github.com/VPRODC83/gamecatalog-app)"
+UA = "GameCatalog/1.0 (+https://github.com/vprodc83-apps/gamecatalog)"
 # 1º a lista de jogos (consulta leve); 2º os nomes, em lotes, para o servidor não cortar a resposta no meio.
 # Muitos itens só têm o rótulo "mul" (vale para todas as línguas); o título do artigo em inglês é o último recurso.
 Q_IDS = """SELECT ?g (MIN(?d) AS ?date) WHERE {

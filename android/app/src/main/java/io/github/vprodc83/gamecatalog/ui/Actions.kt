@@ -353,6 +353,8 @@ fun PriceBox(m: AppModel, titulo: String, plataforma: String, repo: String, key:
     var data by remember(key, st.precos[key ?: ""]) { mutableStateOf(key?.let { st.precos[it] }?.let { runCatching { JSONObject(it) }.getOrNull() }) }
     SectionTitle(tr("Preços"))
     Chips { Prices.links(titulo, plataforma).forEach { l -> AssistChip(onClick = { openUrl(ctx, l.url) }, label = { Text(l.loja) }) } }
+    // versão da Play: sem leitura da página do PriceCharting; os links acima abrem os sites
+    if (!io.github.vprodc83.gamecatalog.core.Dist.sitePages) return
     data?.let { d ->
         val dol = d.optDouble("dolar").takeIf { !it.isNaN() }
         fun v(k: String) = d.optDouble(k).takeIf { !it.isNaN() }

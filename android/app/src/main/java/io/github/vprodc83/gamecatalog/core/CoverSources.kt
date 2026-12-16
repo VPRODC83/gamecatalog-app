@@ -16,7 +16,7 @@ object CoverSources {
     data class Hit(val url: String, val fonte: String, val titulo: String, val tipo: String = "capa", val lancamento: String? = null)
 
     private val http = OkHttpClient.Builder().connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
-    private const val UA = "GameCatalog/1.0 (Android; +https://github.com/VPRODC83/gamecatalog-app)"
+    private const val UA = "GameCatalog/1.0 (Android; +https://github.com/vprodc83-apps/gamecatalog)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, ua: String = UA): String? = runCatching {
         http.newCall(Request.Builder().url(url).header("User-Agent", ua).build()).execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
@@ -41,7 +41,7 @@ object CoverSources {
         for (lang in listOf("en", "pt")) {
             val q = "$nome ${consoleWords(console, repo)} video game"
             val js = get("https://$lang.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=5&gsrsearch=${enc(q)}" +
-                "&prop=pageimages|pageprops&piprop=original|thumbnail&pithumbsize=600&ppprop=wikibase_item") ?: continue
+                "&prop=pageimages|pageprops&piprop=original|thumbnail|name&pithumbsize=600&ppprop=wikibase_item") ?: continue
             val pages = runCatching { JSONObject(js).getJSONObject("query").getJSONObject("pages") }.getOrNull() ?: continue
             val list = pages.keys().asSequence().map { pages.getJSONObject(it) }.sortedBy { it.optInt("index", 99) }.toList()
             for (p in list) {
@@ -49,6 +49,7 @@ object CoverSources {
                 if (Text.score(nome, title) < 0.72 && Text.score(title, nome) < 0.72) continue
                 val img = p.optJSONObject("thumbnail")?.optString("source")?.ifBlank { null } ?: p.optJSONObject("original")?.optString("source")?.ifBlank { null } ?: continue
                 if (img.endsWith(".svg", true) || img.contains("logo", true)) continue
+                if (Dist.freeImagesOnly && !freeImage(lang, p.optString("pageimage"))) continue
                 val qid = p.optJSONObject("pageprops")?.optString("wikibase_item")
                 out.add(Hit(img, "Wikipédia ($lang)", title, lancamento = qid?.let { releaseDate(it) }))
                 if (out.size >= limit) return out
@@ -80,6 +81,26 @@ object CoverSources {
         }
         return null
     }
+
+    /**
+     * A imagem da Wikipédia tem licença livre? Capas de jogos quase sempre são "uso não livre", aceito só
+     * dentro da própria Wikipédia; essas ficam de fora. Sem resposta ou sem licença informada = não usar.
+     */
+    internal fun freeImage(lang: String, file: String): Boolean {
+        if (file.isBlank()) return false
+        val js = get("https://$lang.wikipedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata" +
+            "&iiextmetadatafilter=NonFree|LicenseShortName&titles=${enc("File:$file")}") ?: return false
+        return freeFromImageInfo(js)
+    }
+
+    /** Lê a resposta do imageinfo: livre = tem licença e não está marcada como NonFree. */
+    internal fun freeFromImageInfo(js: String): Boolean = runCatching {
+        val pages = JSONObject(js).getJSONObject("query").getJSONObject("pages")
+        val meta = pages.getJSONObject(pages.keys().next()).getJSONArray("imageinfo").getJSONObject(0).getJSONObject("extmetadata")
+        val nonFree = meta.optJSONObject("NonFree")?.optString("value").orEmpty()
+        val lic = meta.optJSONObject("LicenseShortName")?.optString("value").orEmpty()
+        lic.isNotBlank() && !nonFree.equals("true", true) && !lic.contains("fair use", true) && !lic.contains("non-free", true)
+    }.getOrDefault(false)
 
     // ---------------- PriceCharting ----------------
 
@@ -125,6 +146,7 @@ object CoverSources {
 
         /** Capa e foto da mídia da região preferida, lidas da página do jogo. */
         fun covers(nome: String, console: String, repo: String, regiao: String?): List<Hit> {
+            if (!Dist.sitePages) return emptyList()   // versão da Play: o VGDB não autoriza leitura automática
             val url = page(nome, console, repo) ?: return emptyList()
             val html = get(url, "Mozilla/5.0 (Linux; Android 14) " + UA) ?: return emptyList()
             val photos = "<a\\b[^>]*href=\"([^\"]+/gf/fotos/games/[^\"]+\\.(?:jpe?g|png|webp))\"[^>]*>".toRegex(RegexOption.IGNORE_CASE).findAll(html).map { m ->

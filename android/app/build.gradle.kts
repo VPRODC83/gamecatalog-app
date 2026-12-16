@@ -23,6 +23,15 @@ android {
         buildConfigField("String", "TGDB_KEY", "\"${(System.getenv("TGDB_API_KEY") ?: "").replace("\"", "")}\"")
     }
 
+    // Duas distribuições do mesmo app (mesmo pacote e mesma chave):
+    //  - github: APK das releases, com "Procurar atualização" e as fontes que leem páginas de sites;
+    //  - play: AAB para a Google Play, sem atualizador próprio e só com fontes que permitem uso por apps.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("github") { dimension = "dist"; buildConfigField("boolean", "PLAY", "false") }
+        create("play") { dimension = "dist"; buildConfigField("boolean", "PLAY", "true") }
+    }
+
     signingConfigs {
         create("release") {
             val ks = System.getenv("ANDROID_KEYSTORE_FILE")
